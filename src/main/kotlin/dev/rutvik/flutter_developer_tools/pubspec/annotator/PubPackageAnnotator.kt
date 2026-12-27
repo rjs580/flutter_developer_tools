@@ -46,15 +46,8 @@ class PubPackageAnnotator : Annotator {
         val cache = PubPackageCacheService.getInstance()
         val pkgInfo = cache.getInfo(pkgName)
 
-        if (pkgInfo == null || pkgInfo.latestVersion == null) {
-            PubDevApi.requestDetailsIfNeeded(pkgName) { info ->
-                cache.updateDetails(info)
-            }
-
-            return
-        }
-
-        val latestVersion = pkgInfo.latestVersion ?: return
+        PubDevApi.requestDetailsIfNeeded(pkgName)
+        val latestVersion = pkgInfo?.latestVersion ?: return
 
         val normalizedCurrent = PubspecUtils.normalizeVersionString(versionText)
         val updateType = VersionUtils.getUpdateType(normalizedCurrent, latestVersion)
