@@ -5,11 +5,15 @@ import com.intellij.execution.ExecutionException
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.process.ColoredProcessHandler
 import com.intellij.execution.process.ProcessEvent
+import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessListener
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.ui.EditorNotifications
 import io.flutter.FlutterMessages
 import io.flutter.console.FlutterConsoles
 import io.flutter.pub.PubRoot
@@ -33,7 +37,31 @@ class BuildRunnerCommands(
 ) {
     companion object {
         // Store the currently running watch process handler
-        private var activeWatchHandler: ColoredProcessHandler? = null
+        @Volatile
+        private var activeWatchHandler: ProcessHandler? = null
+
+        /**
+         * Remembers [handler] as the running watch. When it ends for any reason, forgets it and refreshes the
+         * build_runner banners, which would otherwise keep showing a "Stop Watch" that does nothing.
+         */
+        internal fun trackWatch(handler: ProcessHandler) {
+            activeWatchHandler = handler
+            handler.addProcessListener(object : ProcessListener {
+                override fun processTerminated(event: ProcessEvent) {
+                    if (activeWatchHandler == handler) {
+                        activeWatchHandler = null
+                    }
+                    ApplicationManager.getApplication().invokeLater(::refreshBanners)
+                }
+            })
+        }
+
+        // The running watch is shared by all projects, so each one may be showing it.
+        private fun refreshBanners() {
+            ProjectManager.getInstance().openProjects
+                .filterNot { it.isDisposed }
+                .forEach { EditorNotifications.getInstance(it).updateAllNotifications() }
+        }
 
         /**
          * Checks if a watch process is currently running.
@@ -123,16 +151,7 @@ class BuildRunnerCommands(
 
         val handler = startProcessOrShowError("watch", "--delete-conflicting-outputs")
         if (handler != null) {
-            activeWatchHandler = handler
-
-            // Add listener to clean up when process terminates
-            handler.addProcessListener(object : ProcessListener {
-                override fun processTerminated(event: ProcessEvent) {
-                    if (activeWatchHandler == handler) {
-                        activeWatchHandler = null
-                    }
-                }
-            })
+            trackWatch(handler)
 
             FlutterConsoles.displayProcessLater(handler, project, null) {
                 handler.startNotify()
@@ -156,16 +175,7 @@ class BuildRunnerCommands(
 
         val handler = startProcessOrShowError("watch")
         if (handler != null) {
-            activeWatchHandler = handler
-
-            // Add listener to clean up when process terminates
-            handler.addProcessListener(object : ProcessListener {
-                override fun processTerminated(event: ProcessEvent) {
-                    if (activeWatchHandler == handler) {
-                        activeWatchHandler = null
-                    }
-                }
-            })
+            trackWatch(handler)
 
             FlutterConsoles.displayProcessLater(handler, project, null) {
                 handler.startNotify()
@@ -211,16 +221,7 @@ class BuildRunnerCommands(
 
         val handler = startProcessOrShowError("watch", "--delete-conflicting-outputs", "--verbose")
         if (handler != null) {
-            activeWatchHandler = handler
-
-            // Add listener to clean up when process terminates
-            handler.addProcessListener(object : ProcessListener {
-                override fun processTerminated(event: ProcessEvent) {
-                    if (activeWatchHandler == handler) {
-                        activeWatchHandler = null
-                    }
-                }
-            })
+            trackWatch(handler)
 
             FlutterConsoles.displayProcessLater(handler, project, null) {
                 handler.startNotify()

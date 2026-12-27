@@ -14,6 +14,10 @@ Keep a Changelog, and this project follows Semantic Versioning.
   without having to edit or reopen the file
 - Packages that can't be fetched, such as when you are offline, are now retried once a minute at
   most instead of every time the file is checked
+- Package auto-complete now refreshes its package list while the IDE is open. Before, it only did
+  so at startup, so starting offline could leave it empty until the next restart
+- The build_runner banner no longer keeps showing a "Stop Watch" that does nothing after watch
+  ends by itself
 
 ## [1.0.1]
 

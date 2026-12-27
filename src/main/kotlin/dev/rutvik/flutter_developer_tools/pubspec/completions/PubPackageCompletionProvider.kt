@@ -41,6 +41,8 @@ class PubPackageCompletionProvider : CompletionProvider<CompletionParameters>() 
 
         val cache = PubPackageCacheService.getInstance()
 
+        PubDevApi.requestPackageNamesIfNeeded()
+
         // Early exit when memory cache is not loaded
         if (!cache.isMemoryCacheLoaded()) return
 

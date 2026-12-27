@@ -57,6 +57,8 @@ intellijPlatform {
             <li>Package info on hover now refreshes in the background when it is out of date</li>
             <li>Hints and warnings in an open pubspec.yaml now update as soon as new package info arrives</li>
             <li>Packages that can't be fetched, such as when you are offline, are now retried once a minute at most</li>
+            <li>Package auto-complete now refreshes its package list while the IDE is open, not only at startup</li>
+            <li>The build_runner banner no longer keeps showing "Stop Watch" after watch ends by itself</li>
         </ul>
         <h3>1.0.1</h3>
         <h4>Fixed</h4>

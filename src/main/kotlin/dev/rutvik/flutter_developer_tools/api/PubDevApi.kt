@@ -15,8 +15,10 @@ import dev.rutvik.flutter_developer_tools.services.PubPackageCacheService
 import dev.rutvik.flutter_developer_tools.utils.awaitCancellably
 import kotlinx.coroutines.*
 import kotlinx.coroutines.future.asCompletableFuture
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.annotations.VisibleForTesting
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 /**
@@ -36,6 +38,10 @@ object PubDevApi {
     private const val RETRY_DELAY_MS = 60_000L
     private val lastFailures = ConcurrentHashMap<String, Long>()
 
+    @Volatile
+    private var namesFailedAt = 0L
+    private val fetchingNames = AtomicBoolean(false)
+
     // Coroutine scope for managing background operations
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -52,28 +58,37 @@ object PubDevApi {
     // Track in-flight requests to prevent duplicate fetches
     private val inFlightRequests = ConcurrentHashMap<String, Deferred<PubPackage?>>()
 
-    fun fetchPackageNames(callback: () -> Unit) {
+    /**
+     * Refreshes the package name list in the background when it is missing or past its TTL.
+     * Safe to call on every completion: one fetch runs at a time, and a failed one is not retried right away.
+     */
+    fun requestPackageNamesIfNeeded() {
+        val cache = PubPackageCacheService.getInstance()
+        if (!cache.shouldRefetchPackageNames()) return
+        if (System.currentTimeMillis() - namesFailedAt < RETRY_DELAY_MS) return
+        if (!fetchingNames.compareAndSet(false, true)) return
+
         ApplicationManager.getApplication().executeOnPooledThread {
             try {
-                val json = HttpRequests.request("https://pub.dev/api/package-name-completion-data")
-                    .connect { it.readString() }
+                val json = fetchText("https://pub.dev/api/package-name-completion-data")
+                val names = JsonParser.parseString(json).asJsonObject["packages"].asJsonArray.map { it.asString }
 
-                val array = JsonParser.parseString(json).asJsonObject["packages"].asJsonArray
-                    .map { it.asString }
-                    .toList()
-
-                val cache = PubPackageCacheService.getInstance()
-                
-                cache.addPackageNames(array)
-
-                // Invoke callback on EDT to prevent UI threading issues
-                ApplicationManager.getApplication().invokeLater {
-                    callback()
-                }
+                cache.addPackageNames(names)
+                cache.updatePackageListTimestamp()
             } catch (e: Exception) {
+                namesFailedAt = System.currentTimeMillis()
                 log.warn("Failed to fetch package names", e)
+            } finally {
+                fetchingNames.set(false)
             }
         }
+    }
+
+    /** Forgets recent failures, so one test's fake outage does not hold back the next test. */
+    @TestOnly
+    internal fun forgetFailures() {
+        lastFailures.clear()
+        namesFailedAt = 0L
     }
 
     fun waitForPackageInfo(name: String): PubPackage? {

@@ -39,6 +39,9 @@ class PubPackageCacheService : PersistentStateComponent<PackageCacheState> {
         /** TTL for package details cache (5 minutes) */
         private const val PACKAGE_DETAILS_TTL_SECONDS = 5L * 60L
 
+        /** TTL for the package name list (8 hours, the same as pub.dev's own cache header) */
+        private const val PACKAGE_LIST_TTL_SECONDS = 8L * 60L * 60L
+
         fun getInstance(): PubPackageCacheService =
             ApplicationManager.getApplication().getService(PubPackageCacheService::class.java)
     }
@@ -157,6 +160,12 @@ class PubPackageCacheService : PersistentStateComponent<PackageCacheState> {
                 _state.packages = _state.packages + newPackages
             }
         }
+    }
+
+    /** Checks if the package name list is missing or past its TTL */
+    fun shouldRefetchPackageNames(): Boolean {
+        val lastUpdate = synchronized(saveLock) { _state.lastPackageListUpdate }
+        return Instant.now().epochSecond - lastUpdate > PACKAGE_LIST_TTL_SECONDS
     }
 
     /** Checks if package details need to be refetched based on TTL */
