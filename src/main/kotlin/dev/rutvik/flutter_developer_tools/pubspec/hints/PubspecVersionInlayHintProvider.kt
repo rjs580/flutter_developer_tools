@@ -74,15 +74,8 @@ class PubspecVersionInlayHintProvider : InlayHintsProvider<NoSettings> {
             val cache = PubPackageCacheService.getInstance()
             val pkgInfo = cache.getInfo(pkgName)
 
-            if (pkgInfo == null || pkgInfo.latestVersion == null) {
-                PubDevApi.requestDetailsIfNeeded(pkgName) { info ->
-                    cache.updateDetails(info)
-                }
-
-                return true
-            }
-
-            val latestVersion = pkgInfo.latestVersion ?: return true
+            PubDevApi.requestDetailsIfNeeded(pkgName)
+            val latestVersion = pkgInfo?.latestVersion ?: return true
 
             val normalizedCurrent = PubspecUtils.normalizeVersionString(currentVersion)
             val updateType = VersionUtils.getUpdateType(normalizedCurrent, latestVersion)

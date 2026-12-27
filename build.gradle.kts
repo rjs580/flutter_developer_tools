@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "dev.rutvik.flutter_developer_tools"
-version = "1.0.1"
+version = "1.0.2"
 
 repositories {
     mavenCentral()
@@ -33,6 +33,11 @@ dependencies {
         bundledPlugin("org.intellij.plugins.markdown")
         plugin("Dart", "252.25557.23")
         plugin("io.flutter", "88.0.0")
+
+        // Test IDE only: YAML needs the JSON plugin and Flutter needs Git. Without them the test IDE
+        // silently disables this plugin, so editor tests would run against nothing.
+        testBundledPlugin("com.intellij.modules.json")
+        testBundledPlugin("Git4Idea")
     }
 }
 
@@ -45,6 +50,16 @@ intellijPlatform {
         }
 
         changeNotes = """
+        <h3>1.0.2</h3>
+        <h4>Fixed</h4>
+        <ul>
+            <li>Package update hints, update warnings and upgrade quick fixes no longer get stuck on an old version (#3)</li>
+            <li>Package info on hover now refreshes in the background when it is out of date</li>
+            <li>Hints and warnings in an open pubspec.yaml now update as soon as new package info arrives</li>
+            <li>Packages that can't be fetched, such as when you are offline, are now retried once a minute at most</li>
+            <li>Package auto-complete now refreshes its package list while the IDE is open, not only at startup</li>
+            <li>The build_runner banner no longer keeps showing "Stop Watch" after watch ends by itself</li>
+        </ul>
         <h3>1.0.1</h3>
         <h4>Fixed</h4>
         <ul>

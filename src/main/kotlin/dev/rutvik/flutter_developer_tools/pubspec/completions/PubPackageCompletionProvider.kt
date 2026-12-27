@@ -41,6 +41,8 @@ class PubPackageCompletionProvider : CompletionProvider<CompletionParameters>() 
 
         val cache = PubPackageCacheService.getInstance()
 
+        PubDevApi.requestPackageNamesIfNeeded()
+
         // Early exit when memory cache is not loaded
         if (!cache.isMemoryCacheLoaded()) return
 
@@ -60,9 +62,7 @@ class PubPackageCompletionProvider : CompletionProvider<CompletionParameters>() 
             val name = pkg.name
             val priority = calculatePriority(pkg, prefix)
 
-            PubDevApi.requestDetailsIfNeeded(name) { info ->
-                cache.updateDetails(info)
-            }
+            PubDevApi.requestDetailsIfNeeded(name)
 
             val element =  LookupElementBuilder.create(name)
                 .withInsertHandler { insertContext, _ ->
