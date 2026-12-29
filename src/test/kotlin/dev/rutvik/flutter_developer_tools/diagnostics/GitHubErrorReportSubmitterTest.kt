@@ -20,7 +20,7 @@ class GitHubErrorReportSubmitterTest {
             environment,
             "java.lang.NoSuchMethodError: analysis_getHover\n\tat dev.rutvik.Foo.bar(Foo.kt:1)"
         )
-        assertTrue(url.startsWith("https://github.com/rjs580/flutter_developer_tools/issues/new?labels=bug&title="))
+        assertTrue(url.startsWith("https://github.com/rutvik-sanghavi/flutter_developer_tools/issues/new?labels=bug&title="))
         val body = body(url)
         assertTrue(body.contains("Typing in main.dart"))
         assertTrue(body.contains("- Dart plugin: 509.0.0"))

@@ -60,7 +60,7 @@ class GitHubErrorReportSubmitter : ErrorReportSubmitter() {
     }
 
     companion object {
-        private const val NEW_ISSUE_URL = "https://github.com/rjs580/flutter_developer_tools/issues/new"
+        private const val NEW_ISSUE_URL = "https://github.com/rutvik-sanghavi/flutter_developer_tools/issues/new"
 
         // Browsers and GitHub reject very long URLs; stay well below the ~8 KB GitHub accepts.
         private const val MAX_URL_LENGTH = 7_500
