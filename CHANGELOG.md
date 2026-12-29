@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format is based on
 Keep a Changelog, and this project follows Semantic Versioning.
 
+## [1.0.3]
+
+### Changed
+
+- "Report on GitHub" now opens issues at the plugin's new GitHub address,
+  `rutvik-sanghavi/flutter_developer_tools`
+
 ## [1.0.2]
 
 ### Fixed

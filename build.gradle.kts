@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "dev.rutvik.flutter_developer_tools"
-version = "1.0.2"
+version = "1.0.3"
 
 repositories {
     mavenCentral()
@@ -50,6 +50,11 @@ intellijPlatform {
         }
 
         changeNotes = """
+        <h3>1.0.3</h3>
+        <h4>Changed</h4>
+        <ul>
+            <li>"Report on GitHub" now opens issues at the plugin's new GitHub address</li>
+        </ul>
         <h3>1.0.2</h3>
         <h4>Fixed</h4>
         <ul>
